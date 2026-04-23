@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1776944464623",
+    "customerName": "阿里巴巴集团",
+    "source": "线上咨询",
+    "priority": "高",
+    "status": "跟进中",
+    "progress": "客户对我们的产品非常感兴趣，已初步了解产品功能，计划下周安排演示。",
+    "responsible": "张三",
+    "nextFollowUp": null,
+    "createdAt": "2026-04-23T11:41:04.623Z",
+    "updatedAt": "2026-04-23T11:41:04.623Z"
+  }
+]
