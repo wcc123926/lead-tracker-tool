@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>客户线索管理系统</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1>客户线索管理系统</h1>
+      <button class="btn btn-primary" id="addLeadBtn">
+        <span>+ 新建线索</span>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <section class="stats-section">
+        <h2>数据统计</h2>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-value" id="totalLeads">0</div>
+            <div class="stat-label">总线索数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="pendingLeads">0</div>
+            <div class="stat-label">待跟进</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="followingLeads">0</div>
+            <div class="stat-label">跟进中</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="convertedLeads">0</div>
+            <div class="stat-label">已转化</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="filter-section">
+        <h2>筛选条件</h2>
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="filterResponsible">负责人</label>
+            <select id="filterResponsible">
+              <option value="">全部</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterStatus">跟进状态</label>
+            <select id="filterStatus">
+              <option value="">全部</option>
+              <option value="待跟进">待跟进</option>
+              <option value="跟进中">跟进中</option>
+              <option value="已转化">已转化</option>
+              <option value="已流失">已流失</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterPriority">优先级</label>
+            <select id="filterPriority">
+              <option value="">全部</option>
+              <option value="高">高</option>
+              <option value="中">中</option>
+              <option value="低">低</option>
+            </select>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-secondary" id="resetFilters">重置筛选</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="list-section">
+        <div class="list-header">
+          <h2>线索列表</h2>
+          <span class="list-count" id="listCount">共 0 条线索</span>
+        </div>
+        <div class="list-content" id="listContent">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">📋</div>
+            <h3>暂无线索数据</h3>
+            <p>点击上方"新建线索"按钮开始添加您的第一条线索</p>
+          </div>
+          <table class="leads-table" id="leadsTable" style="display: none;">
+            <thead>
+              <tr>
+                <th>客户名称</th>
+                <th>来源</th>
+                <th>优先级</th>
+                <th>当前进展</th>
+                <th>最近跟进时间</th>
+                <th>负责人</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay" style="display: none;">
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="modalTitle">新建线索</h3>
+          <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="leadForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="customerName">客户名称 <span class="required">*</span></label>
+                <input type="text" id="customerName" name="customerName" placeholder="请输入客户名称">
+                <div class="form-error" id="customerNameError"></div>
+              </div>
+              <div class="form-group">
+                <label for="source">来源 <span class="required">*</span></label>
+                <select id="source" name="source">
+                  <option value="">请选择来源</option>
+                  <option value="电话咨询">电话咨询</option>
+                  <option value="线上咨询">线上咨询</option>
+                  <option value="朋友推荐">朋友推荐</option>
+                  <option value="展会活动">展会活动</option>
+                  <option value="其他">其他</option>
+                </select>
+                <div class="form-error" id="sourceError"></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="priority">优先级 <span class="required">*</span></label>
+                <select id="priority" name="priority">
+                  <option value="">请选择优先级</option>
+                  <option value="高">高</option>
+                  <option value="中">中</option>
+                  <option value="低">低</option>
+                </select>
+                <div class="form-error" id="priorityError"></div>
+              </div>
+              <div class="form-group">
+                <label for="status">跟进状态 <span class="required">*</span></label>
+                <select id="status" name="status">
+                  <option value="">请选择状态</option>
+                  <option value="待跟进">待跟进</option>
+                  <option value="跟进中">跟进中</option>
+                  <option value="已转化">已转化</option>
+                  <option value="已流失">已流失</option>
+                </select>
+                <div class="form-error" id="statusError"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="progress">当前进展</label>
+              <textarea id="progress" name="progress" rows="3" placeholder="请输入当前进展情况"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="responsible">负责人 <span class="required">*</span></label>
+                <input type="text" id="responsible" name="responsible" placeholder="请输入负责人姓名">
+                <div class="form-error" id="responsibleError"></div>
+              </div>
+              <div class="form-group">
+                <label for="nextFollowUp">下次跟进时间</label>
+                <input type="date" id="nextFollowUp" name="nextFollowUp">
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="cancelBtn">取消</button>
+          <button class="btn btn-primary" id="saveBtn">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
