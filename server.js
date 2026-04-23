@@ -126,13 +126,17 @@ app.get('/api/leads/:id', (req, res) => {
 
 app.post('/api/leads', (req, res) => {
   try {
+    console.log('POST /api/leads 请求体:', req.body);
+    
     const { customerName, source, priority, status, progress, responsible, nextFollowUp } = req.body;
     
     if (!customerName || !source || !priority || !status || !responsible) {
+      console.log('验证失败 - 缺少必填字段');
       return res.status(400).json({ success: false, message: '请填写所有必填字段' });
     }
     
     const leads = readLeads();
+    console.log('当前线索数量:', leads.length);
     
     const newLead = {
       id: Date.now().toString(),
@@ -147,23 +151,32 @@ app.post('/api/leads', (req, res) => {
       updatedAt: new Date().toISOString()
     };
     
+    console.log('新线索数据:', newLead);
+    
     leads.push(newLead);
     
     if (!writeLeads(leads)) {
+      console.log('写入文件失败');
       return res.status(500).json({ success: false, message: '保存线索失败' });
     }
     
+    console.log('线索创建成功');
     res.json({ success: true, data: newLead, message: '线索创建成功' });
   } catch (error) {
-    res.status(500).json({ success: false, message: '创建线索失败' });
+    console.error('创建线索错误:', error);
+    res.status(500).json({ success: false, message: '创建线索失败: ' + error.message });
   }
 });
 
 app.put('/api/leads/:id', (req, res) => {
   try {
+    console.log('PUT /api/leads/:id 请求体:', req.body);
+    console.log('更新ID:', req.params.id);
+    
     const { customerName, source, priority, status, progress, responsible, nextFollowUp } = req.body;
     
     if (!customerName || !source || !priority || !status || !responsible) {
+      console.log('验证失败 - 缺少必填字段');
       return res.status(400).json({ success: false, message: '请填写所有必填字段' });
     }
     
@@ -171,6 +184,7 @@ app.put('/api/leads/:id', (req, res) => {
     const index = leads.findIndex(l => l.id === req.params.id);
     
     if (index === -1) {
+      console.log('线索不存在');
       return res.status(404).json({ success: false, message: '线索不存在' });
     }
     
@@ -186,13 +200,18 @@ app.put('/api/leads/:id', (req, res) => {
       updatedAt: new Date().toISOString()
     };
     
+    console.log('更新后的线索:', leads[index]);
+    
     if (!writeLeads(leads)) {
+      console.log('写入文件失败');
       return res.status(500).json({ success: false, message: '保存线索失败' });
     }
     
+    console.log('线索更新成功');
     res.json({ success: true, data: leads[index], message: '线索更新成功' });
   } catch (error) {
-    res.status(500).json({ success: false, message: '更新线索失败' });
+    console.error('更新线索错误:', error);
+    res.status(500).json({ success: false, message: '更新线索失败: ' + error.message });
   }
 });
 
