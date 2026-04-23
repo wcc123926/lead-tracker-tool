@@ -294,28 +294,40 @@ class LeadApp {
       nextFollowUp: document.getElementById('nextFollowUp').value || null
     };
     
+    console.log('准备保存的数据:', leadData);
+    console.log('当前编辑ID:', this.currentEditId);
+    
     try {
       let response;
+      const url = this.currentEditId ? `${API_BASE}/${this.currentEditId}` : API_BASE;
+      const method = this.currentEditId ? 'PUT' : 'POST';
       
-      if (this.currentEditId) {
-        response = await fetch(`${API_BASE}/${this.currentEditId}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(leadData)
-        });
-      } else {
-        response = await fetch(API_BASE, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(leadData)
-        });
+      console.log(`发送 ${method} 请求到: ${url}`);
+      
+      response = await fetch(url, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(leadData)
+      });
+      
+      console.log('响应状态:', response.status);
+      console.log('响应状态文本:', response.statusText);
+      
+      const text = await response.text();
+      console.log('响应原始文本:', text);
+      
+      let result;
+      try {
+        result = JSON.parse(text);
+      } catch (parseError) {
+        console.error('解析响应JSON失败:', parseError);
+        this.showToast('服务器响应格式错误', 'error');
+        return;
       }
       
-      const result = await response.json();
+      console.log('解析后的结果:', result);
       
       if (result.success) {
         this.closeModal();
@@ -326,7 +338,7 @@ class LeadApp {
       }
     } catch (error) {
       console.error('保存线索失败:', error);
-      this.showToast('保存失败，请稍后重试', 'error');
+      this.showToast('保存失败: ' + error.message, 'error');
     }
   }
 
